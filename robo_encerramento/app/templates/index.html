@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robô Encerramento GCPJ</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #132238;
+      --muted: #62748a;
+      --line: #e2e8f0;
+      --brand: #b31a1a;
+      --brand-dark: #8f1414;
+      --accent: #0f172a;
+      --queued: #fff4cc;
+      --running: #dbeafe;
+      --completed: #dcfce7;
+      --failed: #fee2e2;
+      --cancelled: #ede9fe;
+      --shadow: 0 18px 40px rgba(15, 23, 42, .08);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(179,26,26,.08), transparent 22%),
+        linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+    }
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr .9fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(226,232,240,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-main {
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -70px auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(179,26,26,.12), transparent 65%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff1f2;
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 18px 0 12px;
+      font-size: 42px;
+      line-height: 1.05;
+    }
+    .lead {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 60ch;
+      margin: 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 24px;
+    }
+    .stat {
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    .stat span { color: var(--muted); font-size: 14px; }
+    .upload-card {
+      margin-bottom: 24px;
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+    .input-wrap {
+      display: grid;
+      gap: 8px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    input[type='file'] {
+      width: 100%;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--panel-soft);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      min-height: 50px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #cc2121, var(--brand));
+      color: white;
+      box-shadow: 0 12px 28px rgba(179, 26, 26, .24);
+    }
+    .btn-secondary {
+      background: white;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--brand-dark);
+      border: 1px solid #fecdd3;
+    }
+    .jobs-card { padding: 20px 20px 8px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 4px 6px 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 28px; }
+    .muted { color: var(--muted); }
+    .table-wrap {
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: white;
+    }
+    th, td {
+      text-align: left;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #475569;
+    }
+    tr:hover td { background: #fcfcfd; }
+    .job-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #334155;
+      word-break: break-all;
+    }
+    .filename { font-weight: 700; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .queued { background: var(--queued); color: #8a6d00; }
+    .running { background: var(--running); color: #1d4ed8; }
+    .completed { background: var(--completed); color: #166534; }
+    .failed { background: var(--failed); color: #991b1b; }
+    .cancelled { background: var(--cancelled); color: #6d28d9; }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      color: var(--brand-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 16px !important;
+    }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 34px; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="card hero-main">
+        <span class="eyebrow">Bradesco · GCPJ · Automação</span>
+        <h1>Robô de encerramento com upload, fila e retorno de planilha.</h1>
+        <p class="lead">
+          Envie a planilha <strong>.xlsx</strong>, acompanhe o andamento do job em tempo real,
+          cancele quando necessário e baixe o arquivo processado ao final.
+          A aplicação continua em modo visual por enquanto; a etapa headless fica para a próxima fase.
+        </p>
+      </div>
+      <div class="card stats">
+        <div class="stat">
+          <strong>{{ jobs|length }}</strong>
+          <span>jobs recentes listados</span>
+        </div>
+        <div class="stat">
+          <strong>{{ jobs|selectattr('status', 'equalto', 'running')|list|length }}</strong>
+          <span>job(s) em execução</span>
+        </div>
+        <div class="stat">
+          <strong>{{ jobs|selectattr('status', 'equalto', 'completed')|list|length }}</strong>
+          <span>job(s) concluídos</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card upload-card">
+      <div>
+        <h2 style="margin:0 0 8px;">Enviar nova planilha</h2>
+        <p class="muted" style="margin:0;">
+          A coluna de data de encerramento é encontrada automaticamente pelo cabeçalho da primeira linha.
+          Se o cabeçalho <strong>DATA DO ENCERRAMENTO</strong> estiver em outra coluna, o robô localiza sozinho.
+        </p>
+      </div>
+      <form action="/jobs" method="post" enctype="multipart/form-data" class="form-grid">
+        <div class="input-wrap">
+          <label for="file">Planilha .xlsx</label>
+          <input id="file" name="file" type="file" accept=".xlsx" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Enviar e iniciar processamento</button>
+      </form>
+    </section>
+
+    <section class="card jobs-card">
+      <div class="section-head">
+        <div>
+          <h2>Jobs recentes</h2>
+          <p class="muted" style="margin:6px 0 0;">Acompanhe status, mensagens e ações de cada execução.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Arquivo</th>
+              <th>Status</th>
+              <th>Mensagem</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td><div class="job-id">{{ job.id }}</div></td>
+              <td><div class="filename">{{ job.original_filename }}</div></td>
+              <td><span class="status {{ job.status }}">{{ job.status }}</span></td>
+              <td>{{ job.message or '-' }}</td>
+              <td>
+                <div class="actions">
+                  <a class="link-btn" href="/jobs/{{ job.id }}">abrir</a>
+                  {% if job.status in running_statuses %}
+                  <form action="/jobs/{{ job.id }}/cancel" method="post" style="margin:0;">
+                    <button class="btn btn-danger" style="min-height:auto; padding:8px 12px; font-size:13px;">cancelar</button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="empty">Nenhum job criado ainda.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

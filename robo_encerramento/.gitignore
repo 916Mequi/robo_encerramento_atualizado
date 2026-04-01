@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.env.local
+logs/*.log
+screenshots/*
+data/uploads/*
+!data/uploads/.gitkeep
+data/outputs/*
+!data/outputs/.gitkeep
+data/browser_profile/*
+!data/browser_profile/.gitkeep

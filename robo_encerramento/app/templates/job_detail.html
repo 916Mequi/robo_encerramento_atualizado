@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job {{ job.id }}</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --text: #132238;
+      --muted: #62748a;
+      --line: #e2e8f0;
+      --brand: #b31a1a;
+      --brand-dark: #8f1414;
+      --queued: #fff4cc;
+      --running: #dbeafe;
+      --completed: #dcfce7;
+      --failed: #fee2e2;
+      --cancelled: #ede9fe;
+      --shadow: 0 18px 40px rgba(15, 23, 42, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(179,26,26,.08), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+    }
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 30px 24px 48px;
+    }
+    .back-link {
+      color: var(--brand-dark);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr .9fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 36px;
+      line-height: 1.1;
+    }
+    code {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .queued { background: var(--queued); color: #8a6d00; }
+    .running { background: var(--running); color: #1d4ed8; }
+    .completed { background: var(--completed); color: #166534; }
+    .failed { background: var(--failed); color: #991b1b; }
+    .cancelled { background: var(--cancelled); color: #6d28d9; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .meta {
+      border: 1px solid var(--line);
+      background: #fcfdff;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .meta span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 6px;
+    }
+    .meta strong, .meta div { font-size: 15px; }
+    .progress-wrap {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fbfcff;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .progress {
+      width: 100%;
+      height: 16px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d91f1f, #9f1717);
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+    .muted { color: var(--muted); }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-height: 48px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(180deg, #cc2121, var(--brand));
+      box-shadow: 0 12px 28px rgba(179, 26, 26, .24);
+    }
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--brand-dark);
+      border: 1px solid #fecdd3;
+    }
+    .log-card h2, .side-card h2 { margin-top: 0; }
+    .message-box, .error-box {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: #fbfcff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .error-box {
+      background: #fff7f7;
+      border-color: #fecaca;
+    }
+    .side-card ul {
+      padding-left: 18px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <a class="back-link" href="/">&larr; voltar para jobs</a>
+
+    <div class="layout">
+      <section class="card">
+        <h1>Job <code>{{ job.id }}</code></h1>
+        <div class="grid">
+          <div class="meta">
+            <span>Arquivo</span>
+            <strong>{{ job.original_filename }}</strong>
+          </div>
+          <div class="meta">
+            <span>Status</span>
+            <div><span id="status" class="status {{ job.status }}">{{ job.status }}</span></div>
+          </div>
+          <div class="meta">
+            <span>Mensagem atual</span>
+            <div id="message">{{ job.message or '-' }}</div>
+          </div>
+          <div class="meta">
+            <span>Erro</span>
+            <div id="error">{{ job.error or '-' }}</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Progresso</span>
+            <span id="progressText">{{ job.progress_current }}/{{ job.progress_total }}</span>
+          </div>
+          <div class="progress"><div id="bar" class="bar"></div></div>
+          <p class="muted" style="margin:12px 0 0;">A atualização acontece automaticamente enquanto o job estiver em execução.</p>
+        </div>
+
+        <div class="btn-row">
+          <a id="downloadLink" class="btn btn-primary" href="/jobs/{{ job.id }}/download" style="display:none;">baixar planilha processada</a>
+          <form id="cancelForm" action="/jobs/{{ job.id }}/cancel" method="post" style="margin:0; display:none;">
+            <button class="btn btn-danger" type="submit">cancelar job</button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="card side-card">
+        <h2>Observações desta versão</h2>
+        <ul>
+          <li>Cancelamento disponível para jobs em fila ou em execução.</li>
+          <li>A coluna <strong>DATA DO ENCERRAMENTO</strong> é localizada automaticamente pelo cabeçalho da primeira linha.</li>
+          <li>A aplicação continua preparada para o modo visual atual. A etapa headless fica para a próxima fase.</li>
+          <li>Se a linha já tiver data de encerramento preenchida, ela pode ser pulada automaticamente.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const jobId = "{{ job.id }}";
+    const completedStatus = "{{ status_completed }}";
+    const failedStatus = "{{ status_failed }}";
+    const cancelledStatus = "{{ status_cancelled }}";
+    const runningStatuses = {{ running_statuses|tojson }};
+
+    function updateActionVisibility(job) {
+      const downloadLink = document.getElementById('downloadLink');
+      const cancelForm = document.getElementById('cancelForm');
+
+      if (job.status === completedStatus) {
+        downloadLink.style.display = 'inline-flex';
+      } else {
+        downloadLink.style.display = 'none';
+      }
+
+      if (runningStatuses.includes(job.status)) {
+        cancelForm.style.display = 'inline-block';
+      } else {
+        cancelForm.style.display = 'none';
+      }
+    }
+
+    async function refresh() {
+      const response = await fetch(`/api/jobs/${jobId}`);
+      const job = await response.json();
+
+      document.getElementById('status').textContent = job.status;
+      document.getElementById('status').className = `status ${job.status}`;
+      document.getElementById('message').textContent = job.message || '-';
+      document.getElementById('error').textContent = job.error || '-';
+
+      const total = job.progress_total || 0;
+      const current = job.progress_current || 0;
+      document.getElementById('progressText').textContent = `${current}/${total}`;
+      const percent = total > 0 ? Math.round((current / total) * 100) : 0;
+      document.getElementById('bar').style.width = `${percent}%`;
+
+      updateActionVisibility(job);
+
+      if ([completedStatus, failedStatus, cancelledStatus].includes(job.status)) {
+        return;
+      }
+
+      setTimeout(refresh, 1500);
+    }
+
+    updateActionVisibility({ status: "{{ job.status }}" });
+    refresh();
+  </script>
+</body>
+</html>
