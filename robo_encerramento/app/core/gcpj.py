@@ -108,6 +108,20 @@ class GCPJClient:
             valor = valor[:-2]
         return valor
 
+    def _fechar_popups_residuais(self) -> None:
+        """Fecha qualquer popup que tenha ficado aberto de uma consulta anterior."""
+        try:
+            paginas_abertas = {p for ctx in self._browser.contexts for p in ctx.pages}
+            for p in paginas_abertas:
+                if p != self._page:
+                    try:
+                        p.close()
+                        print("[GCPJ] Popup residual fechado antes de iniciar consulta.", flush=True)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
     def _find_menu_in_frames(self):
         for frame in self.page.frames:
             try:
@@ -267,6 +281,10 @@ class GCPJClient:
     def consult(self, gcpj: str) -> ProcessLookupResult:
         gcpj = self._normalizar_gcpj(gcpj)
         detail_page: Optional[Page] = None
+
+        # Fecha qualquer popup residual antes de iniciar a consulta
+        self._fechar_popups_residuais()
+        self._update_page_ready = False  # força verificar onde está após limpeza
 
         try:
             self.ensure_update_page_ready()
